@@ -1,14 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fromSupabaseError } from "@/data/errors";
-import { rowToAdminUser, type AdminUser } from "./users";
+import { isAdminRole, rowToAdminUser, type AdminRole, type AdminUser } from "./users";
 
-/** true hanya bila akun yang sedang masuk terdaftar di tabel admins. Tidak pernah melempar error. */
-export async function fetchIsAdmin(supabase: SupabaseClient): Promise<boolean> {
+/** Peran akun yang sedang masuk, atau null bila bukan pengelola. Tidak pernah melempar error. */
+export async function fetchAdminRole(supabase: SupabaseClient): Promise<AdminRole | null> {
   try {
-    const { data, error } = await supabase.rpc("is_admin");
-    return !error && data === true;
+    const { data, error } = await supabase.rpc("my_admin_role");
+    return !error && isAdminRole(data) ? data : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -17,4 +17,17 @@ export async function fetchAdminUsers(supabase: SupabaseClient): Promise<AdminUs
   if (error) throw fromSupabaseError(error);
   if (!Array.isArray(data)) return [];
   return data.map(rowToAdminUser).filter((user): user is AdminUser => user !== null);
+}
+
+/** Hanya pemilik; dicek ulang oleh database. */
+export async function setAdminAccess(
+  supabase: SupabaseClient,
+  userId: string,
+  makeAdmin: boolean,
+): Promise<void> {
+  const { error } = await supabase.rpc("owner_set_admin", {
+    p_user_id: userId,
+    p_make_admin: makeAdmin,
+  });
+  if (error) throw fromSupabaseError(error);
 }

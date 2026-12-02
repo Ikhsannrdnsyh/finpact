@@ -26,5 +26,7 @@ export function fromSupabaseError(error: { message: string; code?: string }): Fi
   }
   if (error.code === "P0002") return new FinanceError("Target tabungan tidak ditemukan. Mungkin sudah dihapus.");
   if (error.code === "42501") return new FinanceError("Kamu tidak punya akses untuk melakukan ini.");
+  if (error.code === "FP001") return new FinanceError("Akun tidak ditemukan. Mungkin sudah dihapus.");
+  if (error.code === "FP002") return new FinanceError("Kamu tidak bisa mengubah akses akunmu sendiri.");
   return new FinanceError("Server menolak perubahan ini. Coba lagi sebentar lagi.");
 }

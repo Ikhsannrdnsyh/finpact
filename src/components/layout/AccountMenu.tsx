@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CircleUserRound, KeyRound, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
-import { useIsAdmin } from "@/features/admin/use-is-admin";
+import { useAdminAccess } from "@/features/admin/use-admin-access";
 import { setGuestMode } from "@/features/auth/guest-mode";
 import { useAuth } from "@/features/auth/use-auth";
 import { createClient } from "@/lib/supabase/client";
 
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const auth = useAuth();
-  const isAdmin = useIsAdmin();
+  const adminAccess = useAdminAccess();
+  const isAdmin = adminAccess === "owner" || adminAccess === "admin";
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 

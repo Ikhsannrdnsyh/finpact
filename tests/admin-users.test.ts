@@ -11,6 +11,7 @@ const users: AdminUser[] = [
     lastSignInAt: "2026-11-30T06:00:00.000Z",
     transactionCount: 3,
     goalCount: 0,
+    adminRole: null,
   },
   {
     id: "b",
@@ -19,6 +20,7 @@ const users: AdminUser[] = [
     lastSignInAt: null,
     transactionCount: 0,
     goalCount: 0,
+    adminRole: "admin",
   },
   {
     id: "c",
@@ -27,6 +29,7 @@ const users: AdminUser[] = [
     lastSignInAt: "2026-11-29T05:00:00.000Z",
     transactionCount: 0,
     goalCount: 1,
+    adminRole: "owner",
   },
 ];
 
@@ -53,6 +56,7 @@ describe("rowToAdminUser", () => {
         last_sign_in_at: null,
         transaction_count: "5",
         goal_count: 2,
+        admin_role: null,
       }),
     ).toEqual({
       id: "x",
@@ -61,7 +65,15 @@ describe("rowToAdminUser", () => {
       lastSignInAt: null,
       transactionCount: 5,
       goalCount: 2,
+      adminRole: null,
     });
+  });
+
+  it("membaca peran pengelola dan mengabaikan nilai tak dikenal", () => {
+    const base = { id: "y", email: "a@b.com", created_at: "2026-11-01T00:00:00+00:00" };
+    expect(rowToAdminUser({ ...base, admin_role: "owner" })?.adminRole).toBe("owner");
+    expect(rowToAdminUser({ ...base, admin_role: "admin" })?.adminRole).toBe("admin");
+    expect(rowToAdminUser({ ...base, admin_role: "superuser" })?.adminRole).toBeNull();
   });
 
   it("menolak baris rusak", () => {

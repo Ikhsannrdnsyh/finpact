@@ -1,4 +1,11 @@
-import { isRecord, isTimestamp } from "@/lib/guards";
+import { isOneOf, isRecord, isTimestamp } from "@/lib/guards";
+
+export const ADMIN_ROLES = ["owner", "admin"] as const;
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+export function isAdminRole(value: unknown): value is AdminRole {
+  return isOneOf(ADMIN_ROLES, value);
+}
 
 export interface AdminUser {
   id: string;
@@ -7,6 +14,7 @@ export interface AdminUser {
   lastSignInAt: string | null;
   transactionCount: number;
   goalCount: number;
+  adminRole: AdminRole | null;
 }
 
 export interface UserSummary {
@@ -33,6 +41,7 @@ export function rowToAdminUser(row: unknown): AdminUser | null {
     lastSignInAt: isTimestamp(row.last_sign_in_at) ? row.last_sign_in_at : null,
     transactionCount: toCount(row.transaction_count),
     goalCount: toCount(row.goal_count),
+    adminRole: isAdminRole(row.admin_role) ? row.admin_role : null,
   };
 }
 
