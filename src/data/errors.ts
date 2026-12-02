@@ -25,5 +25,6 @@ export function fromSupabaseError(error: { message: string; code?: string }): Fi
     return new FinanceError("Sesi login berakhir. Silakan keluar lalu masuk lagi.");
   }
   if (error.code === "P0002") return new FinanceError("Target tabungan tidak ditemukan. Mungkin sudah dihapus.");
+  if (error.code === "42501") return new FinanceError("Kamu tidak punya akses untuk melakukan ini.");
   return new FinanceError("Server menolak perubahan ini. Coba lagi sebentar lagi.");
 }

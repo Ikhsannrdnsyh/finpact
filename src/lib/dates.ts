@@ -64,3 +64,16 @@ export function formatShortDate(value: string): string {
 export function formatMonthLabel(monthKey: string): string {
   return monthFormatter.format(parseISODate(`${monthKey}-01`));
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** ISO timestamp -> "1 Des 2026, 15.47" (zona waktu perangkat). */
+export function formatDateTime(isoTimestamp: string): string {
+  return dateTimeFormatter.format(new Date(isoTimestamp));
+}

@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CircleUserRound, KeyRound, LogIn, LogOut } from "lucide-react";
+import { CircleUserRound, KeyRound, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
+import { useIsAdmin } from "@/features/admin/use-is-admin";
 import { setGuestMode } from "@/features/auth/guest-mode";
 import { useAuth } from "@/features/auth/use-auth";
 import { createClient } from "@/lib/supabase/client";
 
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const auth = useAuth();
+  const isAdmin = useIsAdmin();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -41,11 +43,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <div className="flex items-center">
-        <Link
-          href="/atur-sandi"
-          aria-label="Ganti kata sandi"
-          className={buttonClasses("ghost", "icon")}
-        >
+        {isAdmin && (
+          <Link href="/admin" aria-label="Halaman admin" className={buttonClasses("ghost", "icon")}>
+            <ShieldCheck className="size-5" />
+          </Link>
+        )}
+        <Link href="/atur-sandi" aria-label="Ganti kata sandi" className={buttonClasses("ghost", "icon")}>
           <KeyRound className="size-5" />
         </Link>
         <Button
@@ -68,6 +71,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         <span className="truncate">{email}</span>
       </p>
       <div className="mt-2 grid gap-1">
+        {isAdmin && (
+          <Link href="/admin" className={buttonClasses("ghost", "sm", "w-full")}>
+            <ShieldCheck className="size-4" />
+            Admin
+          </Link>
+        )}
         <Link href="/atur-sandi" className={buttonClasses("ghost", "sm", "w-full")}>
           <KeyRound className="size-4" />
           Ganti kata sandi
